@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pWKAyT19xfaEt8zizN8JwFjMfMeBhuz4bGMHyLU4Iec='; style-src 'sha256-7WqxuIST0kUANV/+tQ0MSkN1/ltskONgQfQ3JthCIRo='; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GOkH5Ex0FklPr2sKa3auqi5bDUaOY4nKDARvc8W3DOI='; style-src 'sha256-7WqxuIST0kUANV/+tQ0MSkN1/ltskONgQfQ3JthCIRo='; img-src data:; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="data:,">
   <title>Retorno do Hermes</title>
@@ -42,7 +42,8 @@
       const codes = fields.getAll("code");
       const states = fields.getAll("state");
       if (current.hash || [...fields].length !== 2 || codes.length !== 1 || states.length !== 1
-          || !/^[\x21-\x7e]{1,4096}$/.test(codes[0]) || !/^[A-Za-z0-9_-]{43}$/.test(states[0])) {
+          || codes[0].length < 1 || codes[0].length > 4096 || /[^\x21-\x7e]/.test(codes[0])
+          || states[0].length !== 43 || /[^A-Za-z0-9_-]/.test(states[0])) {
         return;
       }
       document.getElementById("code").textContent = codes[0];
