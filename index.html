@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pWKAyT19xfaEt8zizN8JwFjMfMeBhuz4bGMHyLU4Iec='; style-src 'sha256-7WqxuIST0kUANV/+tQ0MSkN1/ltskONgQfQ3JthCIRo='; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Retorno do Hermes</title>
+  <style>
+    :root { color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif; }
+    body { margin: 0; }
+    main { max-width: 42rem; margin: clamp(2rem, 8vh, 6rem) auto; padding: 0 1.25rem; }
+    h1 { font-size: 1.65rem; }
+    dt { font-weight: 600; margin-top: 1rem; }
+    dd { margin: .25rem 0 0; }
+    code { display: block; padding: .75rem; border: 1px solid GrayText;
+           border-radius: .35rem; overflow-wrap: anywhere; user-select: all; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Retorno do Hermes</h1>
+  <p id="message">Retorno ausente, incompleto ou recusado. Volte à janela do Conectar Hermes para iniciar outra tentativa.</p>
+  <dl id="values" hidden>
+    <dt>Código</dt>
+    <dd><code id="code"></code></dd>
+    <dt>Estado</dt>
+    <dd><code id="state"></code></dd>
+  </dl>
+</main>
+  <script>
+    "use strict";
+    (() => {
+      const current = new URL(window.location.href);
+      try {
+        window.history.replaceState(null, "", current.origin + current.pathname);
+      } catch {
+        return;
+      }
+      const fields = current.searchParams;
+      const codes = fields.getAll("code");
+      const states = fields.getAll("state");
+      if (current.hash || [...fields].length !== 2 || codes.length !== 1 || states.length !== 1
+          || !/^[\x21-\x7e]{1,4096}$/.test(codes[0]) || !/^[A-Za-z0-9_-]{43}$/.test(states[0])) {
+        return;
+      }
+      document.getElementById("code").textContent = codes[0];
+      document.getElementById("state").textContent = states[0];
+      document.getElementById("message").textContent = "Copie cada campo para o prompt correspondente na janela do Conectar Hermes.";
+      document.getElementById("values").hidden = false;
+    })();
+  </script>
+</body>
+</html>
